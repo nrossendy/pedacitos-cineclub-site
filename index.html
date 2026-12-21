@@ -242,6 +242,12 @@
       text-align: center;
     }
     .chat-placeholder { max-width: 25ch; }
+    .chat-frame iframe {
+      width: 100%;
+      min-height: 480px;
+      border: 0;
+      background: #120d18;
+    }
     .chat-placeholder strong { display: block; margin-bottom: .6rem; color: var(--yellow); }
     .chat-placeholder p { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.5; }
     .kick-badge {
@@ -348,13 +354,7 @@
           <h2><span class="chat-heading-mark">✦</span> Chat de Kick</h2>
           <span class="accent">En vivo</span>
         </div>
-        <div class="chat-frame" id="kick-chat">
-          <div class="chat-placeholder">
-            <div class="kick-badge">K</div>
-            <strong>La charlita aparece acá</strong>
-            <p>Cuando tengamos el nombre del canal de Kick, reemplazamos este espacio por el chat en vivo.</p>
-          </div>
-        </div>
+        <div class="chat-frame" id="kick-chat"></div>
       </aside>
     </section>
   </main>
@@ -366,9 +366,23 @@
 
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script>
-    const source = "https://pedacitoscineclub.b-cdn.net/live/index.m3u8";
+    // Configuración centralizada para poder migrar el sitio fácilmente.
+    const SITE_CONFIG = {
+      streamUrl: "https://pedacitoscineclub.b-cdn.net/live/index.m3u8",
+      kickChatUrl: "https://kick.com/popout/pedacitosdeterror/chat"
+    };
+    const source = SITE_CONFIG.streamUrl;
     const video = document.getElementById("player");
     const status = document.getElementById("status");
+    const kickChat = document.getElementById("kick-chat");
+
+    const chat = document.createElement("iframe");
+    chat.src = SITE_CONFIG.kickChatUrl;
+    chat.title = "Chat de Kick de Pedacitos de Terror";
+    chat.loading = "lazy";
+    chat.referrerPolicy = "strict-origin-when-cross-origin";
+    chat.allow = "clipboard-write";
+    kickChat.appendChild(chat);
 
     function setStatus(message) {
       status.textContent = message;
