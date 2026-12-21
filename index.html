@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2E1A3B">
+  <title>Pedacitos Cineclub — En vivo</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --yellow: #F6DF34;
+      --pink: #E63D67;
+      --orange: #FF961F;
+      --purple: #2E1A3B;
+      --ink: #09070d;
+      --panel: rgba(22, 18, 29, .92);
+      --muted: #aaa4b4;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      min-width: 320px;
+      margin: 0;
+      color: #fff;
+      background:
+        linear-gradient(135deg, rgba(46, 26, 59, .95), rgba(9, 7, 13, .97) 58%),
+        url("assets/patron_de_fondo.jpeg") center / 560px;
+    }
+
+    body::before {
+      position: fixed;
+      z-index: -1;
+      inset: 0;
+      content: "";
+      opacity: .22;
+      background: radial-gradient(circle at 15% 5%, var(--orange), transparent 22%),
+                  radial-gradient(circle at 90% 20%, var(--pink), transparent 20%);
+      pointer-events: none;
+      animation: background-drift 16s ease-in-out infinite alternate;
+    }
+
+    .site-header {
+      border-bottom: 1px solid rgba(246, 223, 52, .28);
+      background: rgba(9, 7, 13, .8);
+      backdrop-filter: blur(14px);
+    }
+
+    .header-inner, main, .site-footer {
+      width: min(100% - 2rem, 1440px);
+      margin-inline: auto;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 78px;
+      gap: 1rem;
+    }
+
+    .brand { display: inline-flex; align-items: center; gap: .8rem; }
+    .brand img {
+      width: 148px;
+      max-height: 54px;
+      object-fit: contain;
+    }
+    .brand span {
+      color: var(--yellow);
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .48rem .8rem;
+      border: 1px solid rgba(246, 223, 52, .5);
+      border-radius: 999px;
+      color: var(--yellow);
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .live-pill::before {
+      width: .55rem;
+      height: .55rem;
+      border-radius: 50%;
+      background: var(--pink);
+      box-shadow: 0 0 14px var(--pink);
+      content: "";
+      animation: live-pulse 1.8s ease-in-out infinite;
+    }
+
+    main { padding: 2rem 0 3rem; }
+    .hero {
+      position: relative;
+      min-height: 165px;
+      display: flex;
+      align-items: end;
+      overflow: hidden;
+      padding: 1.45rem 2rem;
+      border: 1px solid rgba(255, 150, 31, .48);
+      border-radius: 1.25rem;
+      background: linear-gradient(90deg, rgba(9, 7, 13, .95), rgba(9, 7, 13, .24)),
+                  url("assets/banner.jpg") center / cover;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .32);
+      animation: hero-in .75s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    .hero::after {
+      position: absolute;
+      right: -45px;
+      bottom: -75px;
+      width: 190px;
+      height: 190px;
+      border: 18px solid var(--yellow);
+      border-radius: 50%;
+      opacity: .85;
+      content: "";
+    }
+    .hero-copy { position: relative; z-index: 1; max-width: 680px; }
+    .eyebrow {
+      margin: 0 0 .65rem;
+      color: var(--orange);
+      font-size: .75rem;
+      font-weight: 900;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 3.35rem); line-height: .96; }
+    .hero p { max-width: 50ch; margin: 1rem 0 0; color: #ddd7e2; }
+
+    .socials {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .6rem;
+      margin-top: 1rem;
+      animation: rise-in .7s .18s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    .social-link {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      padding: .62rem .82rem;
+      border: 1px solid rgba(255, 255, 255, .15);
+      border-radius: .65rem;
+      color: #fff;
+      background: rgba(22, 18, 29, .9);
+      font-size: .78rem;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform .18s ease, border-color .18s ease, color .18s ease;
+    }
+    .social-link:hover {
+      border-color: var(--yellow);
+      color: var(--yellow);
+      transform: translateY(-2px);
+    }
+    .social-icon {
+      width: 1.05rem;
+      height: 1.05rem;
+      flex: 0 0 auto;
+      fill: currentColor;
+      stroke: currentColor;
+      stroke-width: 1.8;
+    }
+    .social-link:nth-child(1) { color: #b98cff; }
+    .social-link:nth-child(2) { color: #59e391; }
+    .social-link:nth-child(3) { color: #ff82a8; }
+    .social-link:nth-child(4) { color: var(--yellow); }
+    .social-link:nth-child(5) { color: #fff; }
+    .social-link:nth-child(6) { color: #ff5555; }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 350px;
+      gap: 1.25rem;
+      margin-top: 1.25rem;
+    }
+    .card {
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 1rem;
+      background: var(--panel);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, .25);
+      animation: rise-in .7s .3s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    .card-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, .1);
+    }
+    .card-heading h2 { margin: 0; font-size: 1rem; }
+    .accent { color: var(--yellow); }
+    .video-wrap { padding: .75rem; }
+    video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border: 2px solid rgba(246, 223, 52, .2);
+      border-radius: .65rem;
+    }
+    .stream-status {
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      min-height: 2.7rem;
+      padding: 0 1rem 1rem;
+      color: var(--muted);
+      font-size: .86rem;
+    }
+    .stream-status::before {
+      width: .5rem;
+      height: .5rem;
+      border-radius: 50%;
+      background: var(--orange);
+      content: "";
+    }
+
+    .chat-card { min-height: 100%; }
+    .chat-heading-mark {
+      color: var(--pink);
+      font-size: 1.15rem;
+    }
+    .chat-frame {
+      display: grid;
+      min-height: 480px;
+      place-items: center;
+      padding: 1.5rem;
+      background:
+        linear-gradient(rgba(46, 26, 59, .68), rgba(9, 7, 13, .92)),
+        url("assets/patron_de_fondo.jpeg") center / 360px;
+      background-color: #1a1020;
+      text-align: center;
+    }
+    .chat-placeholder { max-width: 25ch; }
+    .chat-placeholder strong { display: block; margin-bottom: .6rem; color: var(--yellow); }
+    .chat-placeholder p { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.5; }
+    .kick-badge {
+      display: inline-grid;
+      width: 3.4rem;
+      height: 3.4rem;
+      place-items: center;
+      margin-bottom: 1rem;
+      border-radius: .9rem;
+      color: var(--ink);
+      background: var(--yellow);
+      font-weight: 950;
+      transform: rotate(-7deg);
+    }
+
+    .site-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0 0 2rem;
+      color: #827b8b;
+      font-size: .78rem;
+    }
+
+    @keyframes background-drift {
+      from { transform: scale(1) translate3d(-1%, -1%, 0); }
+      to { transform: scale(1.08) translate3d(1%, 1%, 0); }
+    }
+    @keyframes live-pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(.62); opacity: .62; }
+    }
+    @keyframes hero-in {
+      from { opacity: 0; transform: translateY(18px) scale(.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes rise-in {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    @media (max-width: 850px) {
+      .content-grid { grid-template-columns: 1fr; }
+      .chat-frame { min-height: 340px; }
+    }
+    @media (max-width: 560px) {
+      .header-inner, main, .site-footer { width: min(100% - 1rem, 1440px); }
+      .brand span { display: none; }
+      .hero { min-height: 205px; padding: 1.25rem; }
+      .site-footer { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <img src="assets/logo_rectangular_pedacito_cineclub.png" alt="Pedacitos Cineclub">
+        <span>CINE · CHARLITA · PEDACITOS</span>
+      </div>
+      <div class="live-pill">Funciones en vivo</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Pedacitos Cineclub</p>
+        <h1>Acordate,<br>la piratería mata.</h1>
+        <p>Prendete a la próxima función y quedate a la charlita.</p>
+      </div>
+    </section>
+
+    <nav class="socials" aria-label="Redes y donaciones">
+      <a class="social-link" href="https://twitch.tv/pedacitosdeterror" target="_blank" rel="noopener noreferrer"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h17v12l-4 4h-4l-3 3v-3H4V3Zm3 3v10h4v2l2-2h3l2-2V6H7Zm3 2h2v5h-2V8Zm4 0h2v5h-2V8Z"/></svg>Twitch</a>
+      <a class="social-link" href="https://kick.com/pedacitosdeterror" target="_blank" rel="noopener noreferrer"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h5v5l3-5h6l-5 7 5 7h-6l-3-5v5H5V4Z"/></svg>Kick</a>
+      <a class="social-link" href="https://instagram.com/pedacitosdeterror" target="_blank" rel="noopener noreferrer"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none"/><circle cx="12" cy="12" r="4" fill="none"/><circle cx="17.5" cy="6.5" r="1.1" stroke="none"/></svg>Instagram</a>
+      <a class="social-link" href="https://cafecito.app/pedacitosdeterror" target="_blank" rel="noopener noreferrer"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h12v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V8Zm12 2h2a2.5 2.5 0 0 1 0 5h-2M8 5c0-1 1-1 1 0s1 1 1 0 1-1 1 0 1 1 1 0 1-1 1 0M4 21h14"/></svg>Cafecito</a>
+      <a class="social-link" href="https://ko-fi.com/pedacitosdeterror" target="_blank" rel="noopener noreferrer"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h12v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V7Zm12 2h2a3 3 0 0 1 0 6h-2"/><path d="M8 12c1.5-2 3.5 1 4.5-1 1 2-1 4-2.5 4S7 14 8 12Z" fill="none"/></svg>Ko-fi</a>
+      <a class="social-link" href="https://www.youtube.com/@PedacitosdeTerror" target="_blank" rel="noopener noreferrer"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8.2a3 3 0 0 0-2.1-2.1C17 5.6 12 5.6 12 5.6s-5 0-6.9.5A3 3 0 0 0 3 8.2a31 31 0 0 0-.5 3.8A31 31 0 0 0 3 15.8a3 3 0 0 0 2.1 2.1c1.9.5 6.9.5 6.9.5s5 0 6.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-3.8 31 31 0 0 0-.5-3.8ZM10 15V9l5 3-5 3Z"/></svg>YouTube</a>
+    </nav>
+
+    <section class="content-grid" aria-label="Transmisión y chat">
+      <article class="card">
+        <div class="card-heading">
+          <h2>Ahora en pantalla</h2>
+          <span class="accent">720p</span>
+        </div>
+        <div class="video-wrap">
+          <video id="player" controls autoplay muted playsinline></video>
+        </div>
+        <div id="status" class="stream-status">Conectando con la transmisión…</div>
+      </article>
+
+      <aside class="card chat-card">
+        <div class="card-heading">
+          <h2><span class="chat-heading-mark">✦</span> Chat de Kick</h2>
+          <span class="accent">En vivo</span>
+        </div>
+        <div class="chat-frame" id="kick-chat">
+          <div class="chat-placeholder">
+            <div class="kick-badge">K</div>
+            <strong>La charlita aparece acá</strong>
+            <p>Cuando tengamos el nombre del canal de Kick, reemplazamos este espacio por el chat en vivo.</p>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Pedacitos Cineclub</span>
+    <span>Funciones, charlita y pedacitos</span>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <script>
+    const source = "https://pedacitoscineclub.b-cdn.net/live/index.m3u8";
+    const video = document.getElementById("player");
+    const status = document.getElementById("status");
+
+    function setStatus(message) {
+      status.textContent = message;
+    }
+
+    if (video.canPlayType("application/vnd.apple.mpegurl")) {
+      video.src = source;
+      video.addEventListener("loadedmetadata", () => {
+        setStatus("Transmisión conectada");
+        video.play().catch(() => {});
+      });
+    } else if (window.Hls && Hls.isSupported()) {
+      const hls = new Hls({ enableWorker: true, lowLatencyMode: true });
+      hls.loadSource(source);
+      hls.attachMedia(video);
+      hls.on(Hls.Events.MANIFEST_PARSED, () => {
+        setStatus("Transmisión conectada");
+        video.play().catch(() => {});
+      });
+      hls.on(Hls.Events.ERROR, (_event, data) => {
+        if (data.fatal) setStatus("La transmisión no está disponible en este momento.");
+      });
+    } else {
+      setStatus("Este navegador no es compatible con HLS.");
+    }
+  </script>
+</body>
+</html>
