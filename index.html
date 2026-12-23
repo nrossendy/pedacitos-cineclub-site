@@ -205,6 +205,10 @@
       width: 100%;
       aspect-ratio: 16 / 9;
       background: #000;
+      background-image: linear-gradient(rgba(9, 7, 13, .22), rgba(9, 7, 13, .22)),
+                        url("assets/fondo_reproductor.jpeg");
+      background-position: center;
+      background-size: cover;
       border: 2px solid rgba(246, 223, 52, .2);
       border-radius: .65rem;
     }
@@ -270,6 +274,15 @@
       padding: 0 0 2rem;
       color: #827b8b;
       font-size: .78rem;
+    }
+    .kick-presence {
+      position: absolute;
+      z-index: -9999;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
     }
 
     @keyframes background-drift {
@@ -344,7 +357,7 @@
           <span class="accent">720p</span>
         </div>
         <div class="video-wrap">
-          <video id="player" controls autoplay muted playsinline></video>
+          <video id="player" controls autoplay muted playsinline poster="assets/fondo_reproductor.jpeg"></video>
         </div>
         <div id="status" class="stream-status">Conectando con la transmisión…</div>
       </article>
@@ -358,6 +371,18 @@
       </aside>
     </section>
   </main>
+
+  <div class="kick-presence" aria-hidden="true">
+    <iframe
+      title="Kick Player"
+      src="https://player.kick.com/pedacitosdeterror?autoplay=true&muted=true&allowfullscreen=false"
+      width="1"
+      height="1"
+      frameborder="0"
+      scrolling="no"
+      allow="autoplay">
+    </iframe>
+  </div>
 
   <footer class="site-footer">
     <span>Pedacitos Cineclub</span>
