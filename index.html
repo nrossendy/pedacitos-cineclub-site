@@ -199,6 +199,30 @@
     }
     .card-heading h2 { margin: 0; font-size: 1rem; }
     .accent { color: var(--yellow); }
+    .heading-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: .65rem;
+    }
+    .theater-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2rem;
+      height: 2rem;
+      padding: 0;
+      border: 1px solid rgba(246, 223, 52, .45);
+      border-radius: .45rem;
+      color: var(--yellow);
+      background: rgba(22, 18, 29, .9);
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .theater-toggle:hover {
+      border-color: var(--yellow);
+      background: rgba(246, 223, 52, .14);
+    }
     .video-wrap { padding: .75rem; }
     video {
       display: block;
@@ -763,6 +787,94 @@
         display: none;
       }
     }
+
+    /* Modo cine: sólo reproductor y chat ocupan el viewport completo. */
+    body.theater-mode {
+      overflow: hidden;
+      background: #09070d;
+    }
+    body.theater-mode .site-header,
+    body.theater-mode .hero,
+    body.theater-mode .site-footer {
+      display: none;
+    }
+    body.theater-mode main {
+      width: 100%;
+      max-width: none;
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+    }
+    body.theater-mode .content-grid {
+      position: fixed;
+      z-index: 1;
+      inset: 0;
+      grid-template-columns: minmax(0, 1fr) clamp(320px, 25vw, 430px);
+      width: 100vw;
+      max-width: none;
+      height: 100dvh;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    body.theater-mode .content-grid > .card,
+    body.theater-mode .chat-card {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+    }
+    body.theater-mode .content-grid > .card:first-child {
+      border-right: 1px solid rgba(255, 255, 255, .14);
+    }
+    body.theater-mode .video-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    body.theater-mode .video-wrap video {
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      aspect-ratio: auto;
+      object-fit: contain;
+      border-radius: 0;
+    }
+    body.theater-mode .chat-card .chat-frame {
+      flex: 1 1 auto;
+      min-height: 0;
+      height: auto;
+    }
+    body.theater-mode .chat-card .chat-frame iframe {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+    body.theater-mode .theater-toggle {
+      background: rgba(246, 223, 52, .16);
+    }
+    @media (orientation: portrait) and (max-width: 1200px) {
+      body.theater-mode main {
+        height: 100dvh;
+      }
+      body.theater-mode .content-grid {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+        height: 100dvh;
+      }
+      body.theater-mode .content-grid > .card:first-child {
+        border-right: 0;
+      }
+      body.theater-mode .content-grid > .chat-card {
+        border-top: 1px solid rgba(255, 255, 255, .18);
+      }
+    }
   </style>
 </head>
 <body>
@@ -798,7 +910,10 @@
       <article class="card">
         <div class="card-heading">
           <h2>Ahora en pantalla</h2>
-          <span class="accent">720p</span>
+          <div class="heading-actions">
+            <span class="accent">720p</span>
+            <button class="theater-toggle" id="theater-toggle" type="button" aria-label="Activar modo cine" aria-pressed="false" title="Modo cine">⛶</button>
+          </div>
         </div>
         <div class="video-wrap">
           <video id="player" controls autoplay muted playsinline poster="assets/fondo_reproductor.jpeg"></video>
@@ -845,12 +960,20 @@
     const status = document.getElementById("status");
     const kickChat = document.getElementById("kick-chat");
     const mobileMenuToggle = document.getElementById("mobile-menu-toggle");
+    const theaterToggle = document.getElementById("theater-toggle");
     const hero = document.querySelector(".hero");
 
     mobileMenuToggle?.addEventListener("click", () => {
       const isOpen = hero.classList.toggle("menu-open");
       mobileMenuToggle.setAttribute("aria-expanded", String(isOpen));
       mobileMenuToggle.setAttribute("aria-label", isOpen ? "Cerrar menú de redes" : "Abrir menú de redes");
+    });
+
+    theaterToggle?.addEventListener("click", () => {
+      const isTheater = document.body.classList.toggle("theater-mode");
+      theaterToggle.setAttribute("aria-pressed", String(isTheater));
+      theaterToggle.setAttribute("aria-label", isTheater ? "Salir del modo cine" : "Activar modo cine");
+      theaterToggle.title = isTheater ? "Salir del modo cine" : "Modo cine";
     });
 
     const chat = document.createElement("iframe");
